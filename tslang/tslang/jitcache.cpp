@@ -1062,6 +1062,7 @@ class JitUnitBuilder
         os << "mm=" << compileOptions.memoryModel << " atomic-rc=" << compileOptions.atomicRC << " opt=" << enableOpt.getValue() << " opt_level=" << optLevel.getValue()
            << " size_level=" << sizeLevel.getValue() << " di=" << compileOptions.generateDebugInfo
            << " lldb=" << compileOptions.lldbDebugInfo << " no-default-lib=" << compileOptions.noDefaultLib
+           << " number-storage=" << compileOptions.numberStorage
            << " builtins=" << compileOptions.enableBuiltins << " strict-null-checks=" << compileOptions.strictNullChecks
            << " fast-math=" << compileOptions.enableFastMath << " fast-reductions=" << compileOptions.fastReductions << " alias-tags=" << compileOptions.aliasTags << " loop-splitting=" << compileOptions.loopSplitting << " gctors-as-method=" << compileOptions.appendGCtorsToMethod
            << " jsx=" << compileOptions.jsxMode << " jsx-factory=" << compileOptions.jsxFactory

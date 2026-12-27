@@ -32,6 +32,7 @@ extern cl::opt<std::string> outputFilename;
 extern cl::opt<bool> appendGCtorsToMethod;
 extern cl::opt<bool> entryPoint;
 extern cl::opt<bool> strictNullChecks;
+extern cl::opt<bool> numberStorage;
 extern cl::opt<std::string> jsxMode;
 extern cl::opt<std::string> jsxFactory;
 extern cl::opt<std::string> jsxFragmentFactory;
@@ -100,6 +101,7 @@ CompileOptions prepareOptions()
         (compileOptions.isJit || compileOptions.isExecutable || entryPoint.getValue());
     compileOptions.appendGCtorsToMethod = appendGCtorsToMethod.getValue();
     compileOptions.strictNullChecks = strictNullChecks.getValue();
+    compileOptions.numberStorage = numberStorage.getValue();
     compileOptions.jsxMode = jsxMode.getValue();
     compileOptions.jsxFactory = jsxFactory.getValue();
     compileOptions.jsxFragmentFactory = jsxFragmentFactory.getValue();

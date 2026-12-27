@@ -7540,6 +7540,7 @@ endforeach()
 # `break`/`continue` with nothing to jump to, on circular bases, and on types that did not resolve.
 # Each file in crash-errors/ is one of them; the test passes when the compiler reports the error.
 set(crash_error_cases
+    "pick_unresolved.ts|can't find type by name: Missing"
     "jsx_mismatched_closing_tag.tsx|jsx_mismatched_closing_tag\\.tsx:1:16: error: Expected corresponding JSX closing tag for 'div'"
     # an element is a call of the JSX factory (`h` by default, the default library's where the program has none),
     # which these files do not declare and --no-default-lib leaves out
@@ -7993,6 +7994,13 @@ foreach(truncation_case "global|3:1" "local|5:9" "field|7:9" "base_field|7:9")
                          PROPERTIES PASS_REGULAR_EXPRESSION "${truncation_name}\\.ts:${truncation_position}: warning: a 'number' is stored in (a|the) 's32'( field '[a-z]+')?, so any fraction is dropped"
                                     FAIL_REGULAR_EXPRESSION "error:|Stack dump|Assertion failed")
 endforeach()
+add_test(NAME test-number-storage
+         COMMAND $<TARGET_FILE:tslang> --emit=jit --jit-cache=false --number-storage
+                 "${PROJECT_SOURCE_DIR}/test/tester/integer-literal-truncation/number_storage.ts")
+add_test(NAME test-array-spread-in-closure
+         COMMAND $<TARGET_FILE:tslang> --emit=jit --jit-cache=false
+                 "${PROJECT_SOURCE_DIR}/test/tester/tests/00spread_in_closure.ts")
+
 add_test(NAME test-compile-integer-literal-truncation-quiet
          COMMAND $<TARGET_FILE:tslang> --emit=obj --no-default-lib -mm=none
                  "${PROJECT_SOURCE_DIR}/test/tester/integer-literal-truncation/quiet.ts"

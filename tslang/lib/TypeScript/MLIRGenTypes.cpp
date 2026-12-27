@@ -2005,6 +2005,12 @@ namespace mlirgen
 
         auto firstType = getFirstTypeFromTypeArguments(typeArguments, genContext);
         auto secondType = getSecondTypeFromTypeArguments(typeArguments, genContext);
+        // During dependency discovery an imported type can still be unresolved.
+        // Let the caller retry it instead of inspecting a null MLIR type.
+        if (!firstType || !secondType)
+        {
+            return mlir::Type();
+        }
 
         switch (kind)
         {

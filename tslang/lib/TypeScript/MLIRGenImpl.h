@@ -4600,6 +4600,17 @@ class MLIRGenImpl
         return literalType && isa<mlir::IntegerType>(literalType.getElementType());
     }
 
+    mlir::Type inferredVariableStorage(VariableDeclarationInfo &info, mlir::Type type, mlir::Type storage)
+    {
+        info.inferredFromIntegerLiteral = isInferredFromIntegerLiteral(info, type);
+        if (compileOptions.numberStorage && info.inferredFromIntegerLiteral && !info.isConst && !info.varClass.exportedConst)
+        {
+            info.inferredFromIntegerLiteral = false;
+            return getNumberType();
+        }
+        return storage;
+    }
+
     // Is the class field this reference addresses one whose type was inferred from an integer literal,
     // in the class that declares it or a base class? Its name if so, else empty.
     StringRef fieldInferredFromIntegerLiteral(mlir_ts::PropertyRefOp propertyRefOp)
@@ -4853,9 +4864,8 @@ class MLIRGenImpl
             return mlir::success();
         }
 
-        variableDeclarationInfo.inferredFromIntegerLiteral = isInferredFromIntegerLiteral(variableDeclarationInfo, type);
-
         auto actualType = variableDeclarationInfo.typeProvided == TypeProvided::Yes ? type : mth.wideStorageType(type);
+        actualType = inferredVariableStorage(variableDeclarationInfo, type, actualType);
         // a character only read (`let c = s[i];` in a loop) stays one: no string is made of it
         if (mth.characterAsString(actualType) != actualType && variableDeclarationInfo.typeProvided != TypeProvided::Yes
             && isAssignedInFunction(variableDeclarationInfo.variableName, genContext))
@@ -4948,10 +4958,9 @@ class MLIRGenImpl
 
         auto type = variableDeclarationInfo.type;
 
-        variableDeclarationInfo.inferredFromIntegerLiteral = isInferredFromIntegerLiteral(variableDeclarationInfo, type);
-
         auto actualType = variableDeclarationInfo.typeProvided == TypeProvided::Yes
             ? type : mth.characterAsString(mth.wideStorageType(type));
+        actualType = inferredVariableStorage(variableDeclarationInfo, type, actualType);
 
         // an exported `const` is stored as a `let` but never assigned: a string literal keeps its literal type, as in
         // TypeScript - `{ kind: KA, method(a) {...} }` for a union told apart by `kind` picks the member it names (TSLANG 193)
@@ -23595,10 +23604,14 @@ class MLIRGenImpl
 
         // register vals
         auto srcArrayVarDecl = std::make_shared<VariableDeclarationDOM>(".src_array", arraySrc.getType(), location);
+        // A captured operand has already been resolved in the caller. The
+        // synthetic loop aliases must never become additional closure fields.
+        srcArrayVarDecl->setIgnoreCapturing();
         DECLARE(srcArrayVarDecl, arraySrc);
 
         auto dstArrayVarDecl = std::make_shared<VariableDeclarationDOM>(".dst_array", arrayDest.getType(), location);
         dstArrayVarDecl->setReadWriteAccess(true);
+        dstArrayVarDecl->setIgnoreCapturing();
         DECLARE(dstArrayVarDecl, arrayDest);
 
         NodeFactory nf(NodeFactoryFlags::None);

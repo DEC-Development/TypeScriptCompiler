@@ -72,6 +72,7 @@ struct CompileOptions
     std::string outputFolder;
     bool appendGCtorsToMethod;
     bool strictNullChecks;
+    bool numberStorage = false;
     bool enableFastMath;
     // --fast-reductions: a floating-point sum or product carried around a loop may be reordered, so the
     // vectorizer takes it (FastReductionsPass); off by default, as JavaScript adds in the program's order
